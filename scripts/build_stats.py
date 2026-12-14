@@ -29,10 +29,11 @@ def total_prs(token):
         {"Authorization": f"bearer {token}", "Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=30))["data"]["user"]["pullRequests"]["totalCount"]
 
+MANUAL_PRS = 218  # hand-set total (public + private); bump it, or add PROFILE_STATS_TOKEN for a live count
 token = os.environ.get("PROFILE_STATS_TOKEN")
-if token:
+if token or MANUAL_PRS:
     try:
-        prs = total_prs(token)
+        prs = total_prs(token) if token else MANUAL_PRS
         svg, n = re.subn(r'(<text x="130" y="[\d.]+" class="gpsc-item" style="--gpsc-i: 2;[^>]*>)[^<]*(</text>)', rf'\g<1>{prs:,}\g<2>', svg)
         print("total PRs ->", prs if n == 1 else f"pattern miss ({n})")
     except Exception as e:
